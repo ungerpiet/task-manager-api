@@ -29,36 +29,63 @@ function renderTask(task) {
 
     const statusP = document.createElement('p');
     statusP.textContent = `Status: ${task.completed ? 'Erledigt' : 'Offen'}`;
-  
-    detailDiv.innerHTML = `
-        <p>Beschreibung: ${task.description}</p>
-        <p>Erstellt am ${date}</p>
-    `;
-    detailDiv.prepend(statusP);
+
+    const descParagraph = document.createElement('p')
+    descParagraph.textContent = 'Beschreibung: '
+
+    const textarea = document.createElement('textarea');
+    textarea.value = task.description || '';
+
+    descParagraph.appendChild(textarea);
+    detailDiv.appendChild(descParagraph);
+
+    const dateParagraph = document.createElement('p');
+    dateParagraph.textContent = `Erstellt am ${date}`;
+    detailDiv.appendChild(dateParagraph);
+
+    detailDiv.appendChild(statusP);
 
     headerDiv.addEventListener('click', function() {
         detailDiv.style.display = detailDiv.style.display === 'none' ? 'block' : 'none'
     });
 
+    textarea.addEventListener("change", () => {
+        task.description = textarea.value;
+        updateTaskDescription(task.id, task.title, task.description, task.completed)
+    })
+
     checkbox.onchange = function() {
-        toggleTaskStatus(task.id, task.title, task.description, checkbox.checked);
+        task.completed = checkbox.checked
+        toggleTaskStatus(task.id, task.title, task.description, task.completed);
         statusP.textContent = `Status: ${checkbox.checked ? 'Erledigt' : 'Offen'}`;
     }
+
+
 
     const deleteBtn = document.createElement('button');
     deleteBtn.textContent = 'Löschen';
     deleteBtn.onclick = function() {
         deleteTask(task.id, li);
     };
-                
-
-                
+                            
     li.appendChild(checkbox);
     li.appendChild(headerDiv);
     li.appendChild(detailDiv);
     li.appendChild(deleteBtn);
                 
     list.appendChild(li);
+}
+
+function updateTaskDescription(id, title, newDescription, completed) {
+    fetch(`http://localhost:8080/tasks/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+            title: title,
+            description: newDescription,
+            completed: completed 
+        })
+    });
 }
 
 function toggleTaskStatus (id, title, description, isCompleted) {

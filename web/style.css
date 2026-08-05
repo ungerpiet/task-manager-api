@@ -102,6 +102,21 @@ h1 {
   margin: 4px 0;
 }
 
+#task-list textarea {
+    width: 100%;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 8px;
+    font-family: inherit; 
+    resize: vertical;    
+    box-sizing: border-box;
+}
+
+#task-list textarea:focus {
+    outline: none;
+    border-color: #007bff;
+}
+
 /* Löschen-Button */
 #task-list button {
   background-color: #ff4d4d;
