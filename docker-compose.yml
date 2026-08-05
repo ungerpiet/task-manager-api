@@ -15,7 +15,6 @@ services:
     ports:
       - '5432:5432'
 
-
   backend:
     build: .
     ports:
@@ -25,6 +24,8 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgres://user:admin@db:5432/postgres
+    volumes:
+      - ${PWD}/web:/app/web
 
 volumes:
   postgres_data:
