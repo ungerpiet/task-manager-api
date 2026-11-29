@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -15,15 +16,23 @@ func ConnectDB() *pgx.Conn {
 		var user, password, local, port, dbname = "user", "admin", "localhost", "5432", "postgres"
 		dbURL = fmt.Sprintf("postgresql://%s:%s@%s:%s/%s", user, password, local, port, dbname)
 	}
-	conn, err := pgx.Connect(context.Background(), dbURL)
+
+	var conn *pgx.Conn
+	var err error
+
+	for i := 1; i <= 10; i++ {
+		conn, err = pgx.Connect(context.Background(), dbURL)
+		if err == nil {
+			err = conn.Ping(context.Background())
+		}
+		if err == nil {
+			break
+		}
+		fmt.Printf("Waiting for database (attempt %d/10)...\n", i)
+		time.Sleep(2 * time.Second)
+	}
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Unable to connect to database: %v\n", err)
-		os.Exit(1)
-	}
-
-	err = conn.Ping(context.Background())
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Unable to ping database: %v\n", err)
 		os.Exit(1)
 	}
 

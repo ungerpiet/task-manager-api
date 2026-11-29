@@ -42,5 +42,8 @@ func main() {
 	r.PUT("/tasks/:id", handler.UpdateTask)
 	r.DELETE("/tasks/:id", handler.DeleteTask)
 
+	r.GET("/health", func(c *gin.Context) {
+		c.JSON(200, gin.H{"status": "ok"})
+	})
 	r.Run(":8080") // Startet Server auf localhost:8080
 }

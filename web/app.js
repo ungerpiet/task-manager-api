@@ -1,5 +1,5 @@
 function loadTasks() {
-    fetch('http://localhost:8080/tasks')
+    fetch('/tasks')
         .then(response => response.json())
         .then(tasks => {
             const list = document.getElementById('task-list');
@@ -77,7 +77,7 @@ function renderTask(task) {
 }
 
 function updateTaskDescription(id, title, newDescription, completed) {
-    fetch(`http://localhost:8080/tasks/${id}`, {
+    fetch(`/tasks/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
@@ -89,7 +89,7 @@ function updateTaskDescription(id, title, newDescription, completed) {
 }
 
 function toggleTaskStatus (id, title, description, isCompleted) {
-    fetch(`http://localhost:8080/tasks/${id}`, {
+    fetch(`/tasks/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
@@ -101,7 +101,7 @@ function toggleTaskStatus (id, title, description, isCompleted) {
 }
 
 function deleteTask(id, liElement) {
-    fetch(`http://localhost:8080/tasks/${id}`, {
+    fetch(`/tasks/${id}`, {
         method: 'DELETE'
     })
     .then(() => {
@@ -115,7 +115,7 @@ function createTask() {
 
     if (!meinTitel) return;
 
-    fetch('http://localhost:8080/tasks', {
+    fetch('/tasks', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ title: meinTitel })
