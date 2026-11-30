@@ -1,64 +1,95 @@
 function loadTasks() {
-    fetch('http://localhost:8080/tasks')
+    fetch('/tasks')
         .then(response => response.json())
         .then(tasks => {
-            console.log("Empfangene Tasks:", tasks);
             const list = document.getElementById('task-list');
             list.innerHTML = '';
             
             if (tasks) {
-                tasks.forEach(task => {
-                const date = new Date(task.created_at).toLocaleDateString('de-DE');
-                const status = task.completed ? 'Erledigt' : 'Offen'
-
-                const li = document.createElement('li');
-
-                const headerDiv = document.createElement('div')
-                headerDiv.textContent = task.title;
-
-                const checkbox = document.createElement('input')
-                checkbox.type = 'checkbox'
-                checkbox.checked = task.completed
-
-                const detailDiv = document.createElement('div')
-                detailDiv.innerHTML = `
-                    <p>Beschreibung: ${task.description}</p>
-                    <p>Status: ${status}</p>
-                    <p>Erstellt am ${date}</p>
-                `;
-                detailDiv.style.display = 'none'
-
-                headerDiv.addEventListener('click', function() {
-                    if (detailDiv.style.display === 'none') {
-                        detailDiv.style.display = 'block';
-                    } else {
-                        detailDiv.style.display = 'none';
-                    }
-                });
-
-                checkbox.onchange = function() {
-                    toggleTaskStatus(task.id, task.title, task.description, checkbox.checked);
-                }
-
-                const deleteBtn = document.createElement('button');
-                deleteBtn.textContent = 'Löschen';
-                deleteBtn.onclick = function() {
-                    deleteTask(task.id);
-                };
-                
-
-                list.appendChild(li);
-                li.append(checkbox);
-                li.appendChild(headerDiv);
-                li.appendChild(detailDiv);
-                li.appendChild(deleteBtn);
-                });
-            }
+                tasks.forEach(task => renderTask(task) );
+            }   
         });
 }
 
+function renderTask(task) {
+    const list = document.getElementById('task-list');
+    const date = new Date(task.created_at).toLocaleDateString('de-DE');
+    
+    const li = document.createElement('li');
+
+    const headerDiv = document.createElement('div');
+    headerDiv.textContent = task.title;
+
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = task.completed;
+
+    const detailDiv = document.createElement('div');
+    detailDiv.style.display = 'none';
+
+    const statusP = document.createElement('p');
+    statusP.textContent = `Status: ${task.completed ? 'Erledigt' : 'Offen'}`;
+
+    const descParagraph = document.createElement('p')
+    descParagraph.textContent = 'Beschreibung: '
+
+    const textarea = document.createElement('textarea');
+    textarea.value = task.description || '';
+
+    descParagraph.appendChild(textarea);
+    detailDiv.appendChild(descParagraph);
+
+    const dateParagraph = document.createElement('p');
+    dateParagraph.textContent = `Erstellt am ${date}`;
+    detailDiv.appendChild(dateParagraph);
+
+    detailDiv.appendChild(statusP);
+
+    headerDiv.addEventListener('click', function() {
+        detailDiv.style.display = detailDiv.style.display === 'none' ? 'block' : 'none'
+    });
+
+    textarea.addEventListener("change", () => {
+        task.description = textarea.value;
+        updateTaskDescription(task.id, task.title, task.description, task.completed)
+    })
+
+    checkbox.onchange = function() {
+        task.completed = checkbox.checked
+        toggleTaskStatus(task.id, task.title, task.description, task.completed);
+        statusP.textContent = `Status: ${checkbox.checked ? 'Erledigt' : 'Offen'}`;
+    }
+
+
+
+    const deleteBtn = document.createElement('button');
+    deleteBtn.textContent = 'Löschen';
+    deleteBtn.onclick = function() {
+        deleteTask(task.id, li);
+    };
+                            
+    li.appendChild(checkbox);
+    li.appendChild(headerDiv);
+    li.appendChild(detailDiv);
+    li.appendChild(deleteBtn);
+                
+    list.appendChild(li);
+}
+
+function updateTaskDescription(id, title, newDescription, completed) {
+    fetch(`/tasks/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+            title: title,
+            description: newDescription,
+            completed: completed 
+        })
+    });
+}
+
 function toggleTaskStatus (id, title, description, isCompleted) {
-    fetch('http://localhost:8080/tasks/${id}', {
+    fetch(`/tasks/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
@@ -66,18 +97,15 @@ function toggleTaskStatus (id, title, description, isCompleted) {
             description: description,
             completed: isCompleted 
         })
-    })
-    .then(() => {
-        loadTasks();
     });
 }
 
-function deleteTask(id) {
-    fetch(`http://localhost:8080/tasks/${id}`, {
+function deleteTask(id, liElement) {
+    fetch(`/tasks/${id}`, {
         method: 'DELETE'
     })
     .then(() => {
-        loadTasks();
+        liElement.remove();
     });
 }
 
@@ -87,14 +115,15 @@ function createTask() {
 
     if (!meinTitel) return;
 
-    fetch('http://localhost:8080/tasks', {
+    fetch('/tasks', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ title: meinTitel })
     })
-    .then(() => {
+    .then(response => response.json())
+    .then(newTask => {
         input.value = '';
-        loadTasks();
+        renderTask(newTask);
     });
 }
 

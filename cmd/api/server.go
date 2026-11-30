@@ -5,14 +5,15 @@ import (
 	"go-task-api/internal/database"
 	"go-task-api/internal/handler"
 	"go-task-api/internal/repository"
+	"time"
 
 	"github.com/gin-gonic/gin"
 )
 
 func main() {
 
-	conn := database.ConnectDB()
-	defer conn.Close(context.Background())
+	pool := database.ConnectDB()
+	defer pool.Close()
 
 	r := gin.Default()
 
@@ -32,7 +33,7 @@ func main() {
 	r.Static("/web", "./web")
 	r.StaticFile("/", "./web/index.html")
 
-	repo := repository.NewTaskRepository(conn)
+	repo := repository.NewTaskRepository(pool)
 	handler := handler.NewTaskHandler(repo)
 
 	r.GET("/tasks", handler.GetTasks)
@@ -42,5 +43,15 @@ func main() {
 	r.PUT("/tasks/:id", handler.UpdateTask)
 	r.DELETE("/tasks/:id", handler.DeleteTask)
 
+	r.GET("/health", func(c *gin.Context) {
+		ctx, cancel := context.WithTimeout(c.Request.Context(), 2*time.Second)
+		defer cancel()
+
+		if err := pool.Ping(ctx); err != nil {
+			c.JSON(503, gin.H{"status": "unavailable", "error": "database unreachable"})
+			return
+		}
+		c.JSON(200, gin.H{"status": "ok"})
+	})
 	r.Run(":8080") // Startet Server auf localhost:8080
 }

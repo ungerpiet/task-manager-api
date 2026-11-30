@@ -5,13 +5,14 @@ import (
 	"go-task-api/internal/model"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type TaskRepository struct {
-	db *pgx.Conn
+	db *pgxpool.Pool
 }
 
-func NewTaskRepository(db *pgx.Conn) *TaskRepository {
+func NewTaskRepository(db *pgxpool.Pool) *TaskRepository {
 	return &TaskRepository{db: db}
 }
 
